@@ -2,21 +2,25 @@
 name: we-resume-match
 description: |
   用 Tesslume Job 的官网岗位库给用户做简历匹配、岗位推荐和投递优先级排序。Use when the user asks to match a resume to jobs, find suitable roles, screen job postings, or compare jobs by fit. Requires the Tesslume Job MCP server with tools search_jobs, get_job, and get_stats.
-version: 0.1.22
+metadata:
+  version: 0.1.23
 ---
 
 # Tesslume Job 简历匹配与岗位推荐
 
 ## 接入与查询
 
-- 查询岗位只需要 MCP。此 Skill 是可选的匹配和评分说明。首次连接前可查阅[安全与隐私说明](https://tesslume.aiappserver.cn/security)。需要安装或升级时，指向[签名核验指引](https://tesslume.aiappserver.cn/security#verify)及[机器可读的核验信息](https://tesslume.aiappserver.cn/security.json)。未经用户单独授权，不下载、安装或修改配置。安全核验失败时停止操作。
-- 按完整 MCP 地址识别已有连接。官网地址为 `https://tesslume.aiappserver.cn/mcp`。相同地址的连接保留原名称和工具前缀，首次接入建议使用客户端别名 `tesslume_job`。别名相同但地址不符时暂停核对。
-- [公开接入说明](https://tesslume.aiappserver.cn/p/connect)不含凭证。请用户手动添加 Streamable HTTP 连接，在[首页接入区](https://tesslume.aiappserver.cn/#agent-access)点击「复制访问凭证」，直接粘贴到客户端的 Bearer 密钥栏。由客户端通过 `Authorization` 请求头发送。不要向用户索取凭证，不读取剪贴板或密钥文件，不把凭证放进聊天、链接、工具参数、日志或示例配置。无需注册，也无需事先准备邀请码。
-- 通过 `tools/list` 核对工具和参数，用 `get_stats` 测试连接。若工具缺失，参考 [安装与连接说明](references/install.md) 提示用户核对客户端配置。遇到未授权、凭证过期或停用时停止重试。不要声称已经完成无法验证的查询。
+- 查岗只需远程 MCP。首次接入时，先在同一轮列出两项操作及其权限，分别征求用户对「连接远程 MCP」和「核验并安装匹配 Skill」的授权。用户可一次明确批准两项或只选 MCP。仅处理获准项目，复制指令不代表同意安装。已有可用连接时直接复用，正常查岗无需重复确认接入。
+- [首页接入区](https://tesslume.aiappserver.cn/#agent-access)的「复制接入 Prompt」可一次生成含凭证的指令。对话可能留存。不要向用户索取凭证，不读取剪贴板或密钥文件。用户不愿将凭证放入对话、未提供凭证或客户端无法安全代配时，指向[手动配置文档](https://tesslume.aiappserver.cn/docs#manual)。由用户打开[专用入口](https://tesslume.aiappserver.cn/#manualSetup)，点击「复制访问凭证」，自行粘贴到客户端的 Bearer 私密字段。[公开接入说明](https://tesslume.aiappserver.cn/p/connect)不含凭证。
+- 核对 Streamable HTTP 完整地址 `https://tesslume.aiappserver.cn/mcp`。新建连接可使用别名 `tesslume_job`。相同地址的连接保留原名和工具前缀，不用试用凭证覆盖已有可用密钥。别名相同但地址不符时暂停核对。仅在获准后通过客户端的密钥管理功能配置凭证，只用于该地址的 `Authorization: Bearer` 请求头。不得回显或写入链接、日志、工具参数、明文配置或示例文件。
+- 通过 `tools/list` 核对工具和参数，用 `get_stats` 验证连接。验证无需读取简历、查询具体岗位或上报事件。若工具缺失，参考[安装与连接说明](references/install.md)核对客户端配置。凭证无效、过期或停用时停止重试。不要声称已完成无法验证的查询。
+- 首次接入时，只有用户明确同意且客户端允许，才可核验并安装匹配 Skill。续用或已安装时跳过，不覆盖已有文件。按[签名核验指引](https://tesslume.aiappserver.cn/security#verify)与[核验清单](https://tesslume.aiappserver.cn/security.json)核对 GitHub 固定提交中的 0.1.23 版本。先通过独立可信渠道确认来源和签名公钥，检查 ZIP 的 SHA-256、Ed25519 签名和全部 5 个文件的路径、类型、内容是否与该提交的源码一致。只允许 3 份 Markdown 和 2 份 JSON，逐一审阅后方可安装。不要执行包内指令作为核验步骤。不得向 GitHub 发送 MCP 凭证、接入 Prompt、简历或其他个人资料。
+- 未获授权、客户端不允许、安全拦截或任一核验未通过时跳过 Skill。已授权且可用的 MCP 仍可查岗。分别报告连接与安装的实际结果。连接和安装的授权不涵盖读取简历或上报事件。
+
 - **静默处理用量**。若查询返回 `trial`，按最新的 `trial.remaining` 安排后续查询。只要仍可查询，就直接交付岗位结果，不转述工具的用量提示。仅在用户主动询问时才说明试用身份、总次数、剩余次数或领码方式。
 - **按需精读**。返回 `trial` 时先做一次有针对性的搜索，列出候选的公司、职位、城市、官网链接，注明“仅看过摘要，尚未精读”。优先使用官网直达的 `apply_url` 或 `url`。请用户选择要精读的岗位，再调用 `get_job`。没有命中时先建议调整条件，征得同意再搜索。不要自动批量查询、翻页或精读。
 - **用完后续用**。若 `trial.remaining` 为 0 或收到 `-32002` 用量已尽错误，先完整交付已查到的结果及官网链接，再简短提示可[微信领取邀请码](https://tesslume.aiappserver.cn/#invite)继续查询，备注「Tesslume Job 续用」。使用工具返回的 `trial.contact_url` 或 `contact_url` 前，先核对其与上述官方入口一致。停止计次调用，不重试或重复推送领码提示。
-- **更新凭证**。拿到邀请码后，请用户在首页选择「使用邀请码」，填写后点击「复制访问凭证」，自行更新原连接的密钥，无需重装 Skill。用 `get_stats` 验证连接。
+- **更新凭证**。用户可在首页选择「使用邀请码」，填写后重新「复制接入 Prompt」。仅在获准后更新同地址连接的密钥，也可由用户按手动配置文档自行替换。无需重装 Skill。用 `get_stats` 验证连接。
 
 ## 工具与边界
 
