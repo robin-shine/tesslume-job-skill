@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "tesslume_job": {
+      "type": "http",
+      "url": "https://tesslume.aiappserver.cn/mcp",
+      "headers": {
+        "Authorization": "Bearer <CLIENT_MANAGED_SECRET>"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tesslume_job_local": {
+      "command": "<ABSOLUTE_PATH_TO_SEPARATELY_VERIFIED_LOCAL_MCP_SERVER>",
+      "args": []
+    }
+  }
+}
