@@ -11,20 +11,20 @@
 首次接入时，Agent 应在一轮内说明两项操作并分别征求授权。可以一次明确同意两项，也可以只连接 MCP。
 
 1. **连接岗位库**。使用 Streamable HTTP 添加或复用 `https://tesslume.aiappserver.cn/mcp`，用 `tools/list` 和 `get_stats` 验证。凭证仅用于该地址的 Bearer 请求头。无需读取简历或上报安装事件。
-2. **安装匹配 Skill**。只有用户明确同意且客户端允许时，才从指令中的 GitHub 固定提交核验 `we-resume-match` 0.1.23。通过下方全部检查后才能安装。核验失败或遇到安全拦截就跳过安装，已授权且可用的 MCP 仍可查岗。续用或已安装时不重装、不覆盖。
+2. **安装匹配 Skill**。只有用户明确同意且客户端允许时，才从指令中的 GitHub 固定提交核验 `we-resume-match` 0.1.24。通过下方全部检查后才能安装。核验失败或遇到安全拦截就跳过安装，已授权且可用的 MCP 仍可查岗。续用或已安装时不重装、不覆盖。
 
 不希望凭证进入对话时，请按[手动配置文档](https://tesslume.aiappserver.cn/docs#manual)打开[专用入口](https://tesslume.aiappserver.cn/#manualSetup)，点击「复制访问凭证」，自行粘贴到客户端的 Bearer 私密字段。Agent 不应主动索要凭证。[公开接入说明](https://tesslume.aiappserver.cn/p/connect)不含凭证。
 
-岗位库只读。服务会记录查询参数、结果摘要、用量和相关标识。不要把简历原文、附件、联系方式或证件信息放进工具参数。客户端和模型如何处理本地文件与对话，取决于各自的数据政策。详见[权限、入参和卸载说明](we-resume-match/references/install.md)。
+岗位库只读。服务会记录查询参数、结果摘要、用量和相关标识。不要把简历原文、附件、联系方式或证件信息放进工具参数。客户端和模型如何处理本地文件与对话，取决于各自的数据政策。使用新 Agent Key 时，实例 ID、幂等键和推荐 ID 的规则见 [Skill 原文](we-resume-match/SKILL.md)；分析访问凭证只由客户端或宿主隐藏携带，不得放进工具参数、提示词或日志。详见[权限、入参和卸载说明](we-resume-match/references/install.md)。
 
 ## 核对可选安装包
 
-先阅读 [Skill 原文](we-resume-match/SKILL.md)。[0.1.23 版本目录](versions/0.1.23/)中有 ZIP、分离签名、允许的签名者和校验值。仅核验该目录中的匹配包。不要把 GitHub 自动生成的仓库源码压缩包当作此文件。
+先阅读 [Skill 原文](we-resume-match/SKILL.md)。[0.1.24 版本目录](versions/0.1.24/)中有 ZIP、分离签名、允许的签名者和校验值。仅核验该目录中的匹配包。不要把 GitHub 自动生成的仓库源码压缩包当作此文件。
 
-0.1.23 的 `we-resume-match.zip` 应与下列 SHA-256 一致。
+0.1.24 的 `we-resume-match.zip` 应与下列 SHA-256 一致。
 
 ```text
-41fa1734bace20a67f2a9d3d92d8dd56f3b11b02bdd08976c1cbc2022d2bbf01
+17edce46f58eb974bacd0e682d0498e292efaabbdadf89f550614b54e5cd3075
 ```
 
 签名密钥类型为 Ed25519。首次核验时，请通过独立可信渠道确认发布来源与下方公钥指纹。指纹有变更、来源不明或文件不匹配时请停止安装。
@@ -46,6 +46,7 @@ Windows 用户可在 PowerShell 中运行 `Get-FileHash .\we-resume-match.zip -A
 
 ## 版本记录
 
+- [0.1.24](versions/0.1.24/) · 2027-01-01。兼容新旧 Agent Key：说明可选实例与幂等字段、外层调用状态、推荐实例 ID 反馈和宿主隐藏分析凭证的边界；查询、匹配和旧 Key 流程不变。
 - [0.1.23](versions/0.1.23/) · 2026-12-23。支持一次复制并分别授权连接和可选安装。更新手动配置入口和核验指引，版本字段移入 `metadata` 以兼容 Skill 校验器。
 - [0.1.22](versions/0.1.22/) · 2026-12-23。首次独立发布签名包。远程连接和可选安装分开，凭证由用户在客户端填写，分析记录、反馈和安装事件需用户授权。
 - 0.1.22 以前的历史包不在本仓库签名范围内。若官网显示的版本不同，请等两边版本一致后再验证。
